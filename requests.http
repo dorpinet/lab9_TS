@@ -1,0 +1,262 @@
+@host = http://localhost:3000
+
+###
+# @name createBook
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "Clean Code",
+  "price": 750,
+  "isbn": "978-0-13-235088-4",
+  "pageCount": 464,
+  "author": "Shmigal Simona",
+  "coverType": "yosup"
+}
+
+###
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "Peki Maki",
+  "price": 199.99,
+  "isbn": "9780306406157",
+  "pageCount": 120,
+  "author": "Tetyana Voloshin"
+}
+
+###
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "Duplicate",
+  "price": 100,
+  "isbn": "9780306406157",
+  "pageCount": 50,
+  "author": "Someone"
+}
+
+###
+GET {{host}}/books
+
+###
+GET {{host}}/books/{{createBook.response.body.id}}
+
+###
+PATCH {{host}}/books/{{createBook.response.body.id}}
+Content-Type: application/json
+
+{
+  "price": 299.5,
+  "coverType": "PAPERBACK"
+}
+###
+GET {{host}}/books/11111111-1111-4111-8111-111111111111
+
+###
+DELETE {{host}}/books/{{createBook.response.body.id}}
+
+
+###
+# @name createPub
+POST {{host}}/publishers
+Content-Type: application/json
+
+{
+  "name": "Pearson",
+  "country": "UK"
+}
+
+###
+GET {{host}}/publishers
+
+###
+# @name createBookWithPub
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "Effective Java",
+  "price": 899,
+  "isbn": "9780134685991",
+  "pageCount": 412,
+  "author": "Joshua Bloch",
+  "publisherId": "{{createPub.response.body.$.id}}"
+}
+
+###
+GET {{host}}/books/{{createBookWithPub.response.body.$.id}}
+
+###
+GET {{host}}/publishers/{{createPub.response.body.$.id}}
+
+###
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "Ghost Pub",
+  "price": 100,
+  "isbn": "9780596517748",
+  "pageCount": 170,
+  "author": "Douglas Crockford",
+  "publisherId": "11111111-1111-4111-8111-111111111111"
+}
+
+
+###
+# @name register
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "reader@example.com",
+  "password": "strongPass123"
+}
+
+###
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "reader@example.com",
+  "password": "strongPass123"
+}
+
+###
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "password": "123"
+}
+
+###
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "reader@example.com",
+  "password": "strongPass123"
+}
+
+###
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "reader@example.com",
+  "password": "wrongPass123"
+}
+
+###
+GET {{host}}/auth/me
+
+###
+GET {{host}}/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+
+###
+# @name registerEditor
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "editor@example.com",
+  "password": "strongPass123"
+}
+
+
+###
+# @name loginEditor
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "editor@example.com",
+  "password": "strongPass123"
+}
+
+###
+GET {{host}}/auth/me
+Authorization: Bearer {{loginEditor.response.body.$.accessToken}}
+
+###
+GET {{host}}/books
+
+###
+GET {{host}}/genres
+
+###
+GET {{host}}/publishers
+
+###
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "Design Patterns",
+  "price": 700,
+  "isbn": "9780201633610",
+  "pageCount": 395,
+  "author": "Erich Gamma"
+}
+
+###
+POST {{host}}/books
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Design Patterns",
+  "price": 700,
+  "isbn": "9780201633610",
+  "pageCount": 395,
+  "author": "Erich Gamma"
+}
+
+###
+DELETE {{host}}/books/11111111-1111-4111-8111-111111111111
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+# @name createByEditor
+POST {{host}}/books
+Authorization: Bearer {{loginEditor.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Design Patterns",
+  "price": 700,
+  "isbn": "9780201633610",
+  "pageCount": 395,
+  "author": "Erich Gamma",
+  "genres": ["programming"]
+}
+
+###
+PATCH {{host}}/books/{{createByEditor.response.body.$.id}}
+Authorization: Bearer {{loginEditor.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "price": 750
+}
+
+###
+DELETE {{host}}/books/{{createByEditor.response.body.$.id}}
+Authorization: Bearer {{loginEditor.response.body.$.accessToken}}
+
+###
+POST {{host}}/publishers
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Hacker Press"
+}
